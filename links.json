@@ -1,16 +1,11 @@
 {
-    "ds.hop": {
-        "url": "https://discord.com",
-        "clicks": 1,
-        "tld": "hop"
-    },
     "yt.hop": {
         "url": "https://youtube.com",
         "clicks": 1,
         "tld": "hop"
     },
-    "yt.go": {
-        "url": "https://youtube.com",
+    "ds.go": {
+        "url": "https://discord.com",
         "clicks": 1,
         "tld": "go"
     }
