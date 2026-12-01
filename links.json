@@ -8,5 +8,10 @@
         "url": "https://youtube.com",
         "clicks": 1,
         "tld": "hop"
+    },
+    "yt.go": {
+        "url": "https://youtube.com",
+        "clicks": 1,
+        "tld": "go"
     }
 }
