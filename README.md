@@ -8,7 +8,7 @@ A lightweight, local custom domain and shortcut router built with Python and Fla
 - **Click Analytics:** Track clicks per shortcut and reset counters anytime.
 - **Subpath Forwarding:** Visiting `http://gh.hop/torvalds` automatically forwards to `https://github.com/torvalds`.
 - **Backup & Restore:** Export and import your links as a `.json` file.
-
+- **Background Executable Support:** Can be bundled with PyInstaller to run silently in the background on Windows startup.
 ## Requirements
 - Python 3.8+
 - Flask (`requirements.txt`)
@@ -18,7 +18,7 @@ A lightweight, local custom domain and shortcut router built with Python and Fla
 
 1. Clone this repository and navigate into the project folder:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/MiniHop.git
+   git clone https://github.com/matteo-delbroek/MiniHop.git
    cd MiniHop
    ```
 
@@ -34,10 +34,18 @@ A lightweight, local custom domain and shortcut router built with Python and Fla
 
 4. Open your browser and go to:
    ```text
-   http://127.0.0.1
+   [http://127.0.0.1](http://127.0.0.1)
    ```
 
 5. Add a shortcut (for example `yt` with `.hop` pointing to `https://www.youtube.com`) and visit `http://yt.hop` in your browser.
+
+## Optional: Build Standalone Windows Executable
+To run MiniHop silently in the background without an open terminal window:
+```bash
+pip install pyinstaller
+pyinstaller --onefile --noconsole --name MiniHop --add-data "templates;templates" app.py
+```
+The compiled `MiniHop.exe` will appear in the `dist/` folder and must be launched with Administrator privileges.
 
 ## Project Structure
 ```text
@@ -46,6 +54,6 @@ MiniHop/
 ├── requirements.txt     # Python dependencies
 ├── templates/
 │   └── index.html       # Dark-themed web dashboard UI
-├── .gitignore           # Excludes local links.json and virtual environment
+├── .gitignore           # Excludes local links.json, build artifacts, and virtual environment
 └── README.md            # Project documentation
 ```
