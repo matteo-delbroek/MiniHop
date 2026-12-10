@@ -57,3 +57,8 @@ MiniHop/
 ├── .gitignore
 └── README.md
 ```
+
+---
+
+### Acknowledgements & AI Disclosure
+Since I am still learning web design, I used AI tools to help generate and refine parts of the layout and styling. The core logic and structure were built by me.
