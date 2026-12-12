@@ -2,6 +2,8 @@
 
 A lightweight local domain redirector and custom URL shortcut manager built with Python and Flask.
 
+> **Quick Online Demo (Testing Only):** Want to preview the dashboard without installing anything? Try the live cloud sandbox at **[mini-hop.vercel.app](https://mini-hop.vercel.app)**. Please note that the Vercel deployment is **only meant for quick testing**—because cloud servers cannot edit your computer's `hosts` file, real custom domains (`http://yt.hop`) require running MiniHop locally. Read [vercel-info.md](vercel-info.md) for full details on how the online demo works.
+
 ## Description
 
 Typing out long URLs, remembering local IP addresses with specific port numbers, or digging through messy bookmarks gets old fast. **MiniHop** solves this by letting you map clean, custom local domains (like `http://yt.hop` or `http://gh.dev`) straight to any web address on your machine.
@@ -72,8 +74,10 @@ You'll find the finished `MiniHop.exe` inside the `dist/` folder. Just remember 
 ## How it's organized
 ```text
 MiniHop/
-├── app.py               # Main Flask server & hosts file logic
+├── app.py               # Main Flask server, hosts file logic & Vercel demo mode
 ├── requirements.txt     # Python dependencies
+├── vercel.json          # Vercel deployment configuration (for online demo)
+├── vercel-info.md       # Documentation explaining the online Vercel demo
 ├── templates/
 │   └── index.html       # Web dashboard UI
 ├── .gitignore
@@ -87,4 +91,4 @@ This project is licensed under the MIT License - see the `LICENSE` file for deta
 ---
 
 ### Acknowledgements & AI Disclosure
-Since I am still learning web design, I used AI tools to help generate and refine parts of the layout and styling. The core logic and structure were built by me.
+Since I am still learning web design, I used AI tools to help generate and refine parts of the layout and styling. The core logic and structure were built by me. And evertything that works with vercel is also done by AI.
