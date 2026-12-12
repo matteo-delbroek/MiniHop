@@ -7,7 +7,9 @@ from flask import Flask, Response, flash, redirect, render_template, request
 app = Flask(__name__)
 app.secret_key = "minihop-secret-key"
 
-DATA_FILE = "links.json"
+IS_VERCEL = os.environ.get("VERCEL") == "1"
+
+DATA_FILE = "/tmp/links.json" if IS_VERCEL else "links.json"
 START_MARKER = "# --- START MINIHOP ---"
 END_MARKER = "# --- END MINIHOP ---"
 ALLOWED_TLDS = ["hop", "go", "lsk", "dev", "local"]
@@ -20,7 +22,16 @@ else:
 
 def load_links():
     if not os.path.exists(DATA_FILE):
+        if IS_VERCEL:
+            # Start met een paar voorbeeld-links in de online Vercel-demo
+            demo_defaults = {
+                "yt.hop": {"url": "https://www.youtube.com", "clicks": 3, "tld": "hop"},
+                "gh.dev": {"url": "https://github.com/matteo-delbroek/MiniHop", "clicks": 1, "tld": "dev"},
+            }
+            save_links(demo_defaults)
+            return demo_defaults
         return {}
+
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         raw = json.load(f)
 
@@ -45,6 +56,9 @@ def save_links(links):
 
 
 def update_hosts_file(links):
+    if IS_VERCEL:
+        return True
+
     try:
         with open(HOSTS_PATH, "r", encoding="utf-8") as f:
             content = f.read()
@@ -67,14 +81,39 @@ def update_hosts_file(links):
         return False
 
 
+@app.route("/hop/<path:domain_and_path>")
+def demo_hop(domain_and_path):
+    """Maakt het mogelijk om shortcuts ook in de online Vercel-demo te testen."""
+    parts = domain_and_path.split("/", 1)
+    domain = parts[0].lower()
+    subpath = parts[1] if len(parts) > 1 else ""
+
+    links = load_links()
+    if domain in links:
+        links[domain]["clicks"] = links[domain].get("clicks", 0) + 1
+        save_links(links)
+        target = links[domain]["url"]
+        if subpath:
+            target = target.rstrip("/") + "/" + subpath
+        return redirect(target, code=302)
+
+    flash(f"'{domain}' was not found in MiniHop.", "error")
+    return redirect("/")
+
+
 @app.route("/", defaults={"subpath": ""}, methods=["GET", "POST"])
 @app.route("/<path:subpath>", methods=["GET", "POST"])
 def index(subpath):
     host = request.host.split(":")[0].lower()
     links = load_links()
 
+    is_dashboard_host = (
+        host in ("127.0.0.1", "localhost", "minihop.hop")
+        or IS_VERCEL
+    )
+
     # Check if the request came from any custom local domain
-    if host != "127.0.0.1" and host != "localhost" and host != "minihop.hop":
+    if not is_dashboard_host:
         if host in links:
             links[host]["clicks"] = links[host].get("clicks", 0) + 1
             save_links(links)
@@ -126,7 +165,14 @@ def index(subpath):
                 "tld": tld,
             }
             hosts_ok = save_links(links)
-            if hosts_ok:
+            if IS_VERCEL:
+                action_word = "Updated" if original_domain else "Created"
+                flash(
+                    f"{action_word} '{new_domain}' in online demo mode! "
+                    f"(In local mode, http://{new_domain} works directly via your OS hosts file.)",
+                    "success",
+                )
+            elif hosts_ok:
                 action_word = "Updated" if original_domain else "Created"
                 flash(f"{action_word}! Visit http://{new_domain} in your browser.", "success")
             else:
@@ -137,7 +183,7 @@ def index(subpath):
 
         return redirect("/")
 
-    hosts_writable = os.access(HOSTS_PATH, os.W_OK)
+    hosts_writable = True if IS_VERCEL else os.access(HOSTS_PATH, os.W_OK)
     total_clicks = sum(item.get("clicks", 0) for item in links.values())
     return render_template(
         "index.html",
@@ -170,6 +216,10 @@ def reset_clicks(domain):
 
 @app.route("/sync-hosts")
 def sync_hosts():
+    if IS_VERCEL:
+        flash("Demo mode: OS hosts file syncing is only active when run locally.", "success")
+        return redirect("/")
+
     links = load_links()
     if save_links(links):
         flash("System hosts file synced successfully!", "success")
